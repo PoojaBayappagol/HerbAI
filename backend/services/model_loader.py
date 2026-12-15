@@ -1,6 +1,7 @@
 
 import torch
 from pathlib import Path
+from huggingface_hub import hf_hub_download
 
 from models.ensemble_model import EnsembleFusionNet
 
@@ -13,12 +14,34 @@ NUM_CLASSES = 99
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-MODEL_PATH = BASE_DIR / "models" / "best_EnsembleFusionNet.pth"
+LOCAL_MODEL_PATH = (
+    BASE_DIR / "models" / "best_EnsembleFusionNet.pth"
+)
+
+HF_REPO_ID = "PoojaVB/HerbAI-Model"
+
+
+def get_model_path():
+
+    if LOCAL_MODEL_PATH.exists():
+        return LOCAL_MODEL_PATH
+
+    print("Downloading HerbAI model from Hugging Face...")
+
+    return Path(
+        hf_hub_download(
+            repo_id=HF_REPO_ID,
+            filename="best_EnsembleFusionNet.pth"
+        )
+    )
 
 
 def load_model():
+
+    model_path = get_model_path()
+
     checkpoint = torch.load(
-        MODEL_PATH,
+        model_path,
         map_location="cpu",
         weights_only=True
     )
@@ -27,10 +50,16 @@ def load_model():
     dropout = 0.35
 
     if isinstance(checkpoint, dict):
+
         model_config = checkpoint.get("model_config")
+
         if isinstance(model_config, dict):
-            num_classes = int(model_config.get("num_classes", num_classes))
-            dropout = float(model_config.get("dropout", dropout))
+            num_classes = int(
+                model_config.get("num_classes", num_classes)
+            )
+            dropout = float(
+                model_config.get("dropout", dropout)
+            )
 
         if "state_dict" in checkpoint:
             state_dict = checkpoint["state_dict"]
@@ -38,6 +67,7 @@ def load_model():
             state_dict = checkpoint["model_state_dict"]
         else:
             state_dict = checkpoint
+
     else:
         state_dict = checkpoint
 
