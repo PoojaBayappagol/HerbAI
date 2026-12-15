@@ -1,4 +1,4 @@
-
+import os
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -13,15 +13,21 @@ app = Flask(__name__)
 
 app.config.from_object(Config)
 
-# Allow React development server
+allowed_origins = [
+    "http://localhost:5173",
+    "http://localhost:4173"
+]
+
+frontend_url = os.getenv("FRONTEND_URL")
+
+if frontend_url:
+    allowed_origins.append(frontend_url.rstrip("/"))
+
 CORS(
     app,
     resources={
         r"/api/*": {
-            "origins": [
-                "http://localhost:5173",
-                "http://localhost:4173"
-            ]
+            "origins": allowed_origins
         }
     },
 )
@@ -51,18 +57,19 @@ def home():
 @app.route("/api/health", methods=["GET"])
 def health():
     db_connected = test_connection()
+
     return jsonify({
-        "success": True,
+        "success": db_connected,
         "application": "HerbAI",
-        "status": "Running",
+        "status": "Running" if db_connected else "Degraded",
         "model_status": "Loaded",
         "database_status": "Connected" if db_connected else "Disconnected",
-    })
+    }), 200 if db_connected else 503
 
 
 if __name__ == "__main__":
     app.run(
-        host="127.0.0.1",
-        port=5001,
-        debug=True,
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5001)),
+        debug=False
     )
