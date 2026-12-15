@@ -1,0 +1,38 @@
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Environment variables
+.env
+
+# Generated uploads
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Model checkpoints
+# Keep model files locally; decide hosting separately
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Editor
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+
+
+
+# Uploaded files
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Model weights
+backend/models/*.pth
